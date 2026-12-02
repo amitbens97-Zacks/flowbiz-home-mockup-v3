@@ -8,7 +8,7 @@ export const DEMO = 'football';
 export const GENDER = 'm';
 export const g = (m) => m;
 
-export const USER = { gender: 'm', firstName: 'יואב', fullName: 'יואב רז', business: 'בעיטה קדימה' };
+export const USER = { gender: 'm', firstName: 'יואב', fullName: 'יואב רז', business: 'נאמבר וואן' };
 
 // One note per step, in the journey's order.
 const NOTES = [
@@ -17,8 +17,8 @@ const NOTES = [
   '12 אימונים · 2,700 ₪',
   'שחקני נוער 9-13',
   'יעד 12,000 ₪',
-  'בעיטה קדימה',
-  'מהספסל להרכב',
+  'נאמבר וואן',
+  'הופכים כישרון ליכולת',
   'האימון הראשון עלינו',
   'הדף "השחקן הבא"',
   '3 פוסטים בשבוע',
