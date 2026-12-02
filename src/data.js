@@ -31,6 +31,9 @@ export function setDemoGender(v) {
   location.href = u.toString();
 }
 
+// ?demo=football swaps this file for data-football.js (see index.html).
+export const DEMO = null;
+
 export const USER = { ...PROFILES[GENDER], business: 'כיוון חדש' };
 export const PARTNER = { name: 'הכריש', role: 'השותף העסקי' };
 
@@ -116,6 +119,8 @@ export const SCENARIOS = {
 };
 export const DEFAULT_SCENARIO = 'run';
 export const TARGET = { revenue: 14000, leads: 12, clients: 5 };
+// Fixed costs a month from "העסק במספרים", shown before the leads table starts.
+export const COSTS_MONTH = 2100;
 // "הלוח המלא": the same board, every step done and the month on target (the desired state).
 export const DESIRED = { label: 'הלוח המלא', current: 15, month: { pct: 1, revenue: 14000, costs: 2100, leads: 12, leadsWas: 9, clients: 5, waiting: 0 } };
 

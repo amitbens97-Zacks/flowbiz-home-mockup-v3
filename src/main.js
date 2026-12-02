@@ -12,7 +12,7 @@ import { Board } from './board.js';
 import { ExplainButton, SharkTalk } from './explain.js';
 import { DevPanel } from './devnotes.js';
 import { JourneyMap } from './journeymap.js';
-import { USER, CHAPTERS, STEPS, TOTAL, NUMBERS_STEP, LEADS_STEP, SCENARIOS, DEFAULT_SCENARIO, DESIRED, WEEK, FIX, AREAS, PAGES, areaOf, GENDER, g } from './data.js';
+import { USER, CHAPTERS, STEPS, TOTAL, NUMBERS_STEP, LEADS_STEP, SCENARIOS, DEFAULT_SCENARIO, DESIRED, WEEK, FIX, AREAS, PAGES, areaOf, GENDER, g, DEMO } from './data.js';
 import { EMBED, IS_PHONE, readView, saveView, writeHandoff, takeHandoff, applyPhoneViewport, ViewToggle, PhonePreview } from './viewswitch.js';
 
 const params = new URLSearchParams(location.search);
@@ -230,6 +230,7 @@ function App({ view, onViewChange }) {
     if (s.scId !== DEFAULT_SCENARIO) q.set('scenario', s.scId);
     if (EMBED) q.set('embed', '1');
     if (params.get('user')) q.set('user', params.get('user'));
+    if (DEMO) q.set('demo', DEMO);
     const qs = q.toString();
     history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : ''));
   }, [s.scId]);

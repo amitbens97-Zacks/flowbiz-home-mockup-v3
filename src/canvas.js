@@ -5,7 +5,7 @@
 import { html, Icon, PencilCheck, cx, money } from './lib.js';
 import { Sheet } from './ui.js';
 import { Button } from './components.js';
-import { AREAS, STEPS, CHAPTERS, TARGET, FIX, NUMBERS_STEP } from './data.js';
+import { AREAS, STEPS, CHAPTERS, TARGET, FIX, NUMBERS_STEP, COSTS_MONTH } from './data.js';
 
 const ORDER = ['reach', 'clients', 'keep']; // the funnel: the first weak area is the bottleneck
 
@@ -42,7 +42,7 @@ export function viewOf(area, current, sc, fixed) {
     if (!m)
       return area.id === 'in'
         ? { ...v, kind: 'notes', notes: [`יעד ${money(TARGET.revenue)} בחודש`], line: 'מתחיל לזוז ב"לקוחות משלמים"' }
-        : { ...v, kind: 'notes', notes: [`הוצאות ${money(2100)} בחודש`] };
+        : { ...v, kind: 'notes', notes: [`הוצאות ${money(COSTS_MONTH)} בחודש`] };
     if (area.id === 'in') return { ...v, kind: 'live', big: money(m.revenue), money: true, small: `מתוך ${money(TARGET.revenue)}`, bar: m.revenue / TARGET.revenue, mark: m.pct };
     return { ...v, kind: 'live', big: money(m.revenue - m.costs), money: true, small: `אחרי ${money(m.costs)} הוצאות` };
   }
