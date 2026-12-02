@@ -6,11 +6,11 @@
 // - the zone of the next step is lit, and its waiting note says "הבא: ..." (what to do now);
 // - "הלוח המלא" shows the same board full, with the month on target (the desired state).
 // From "לקוחות משלמים" the built customer zones get one number card pinned on top of their notes.
-import { html, Icon, PencilCheck, cx } from './lib.js';
+import { html, Icon, PencilCheck, cx, useState } from './lib.js';
 import { AREAS, STEPS, NUMBERS_STEP, MONEY_ASK, USER, LOGO } from './data.js';
 import { viewOf } from './canvas.js';
 
-const TILTS = [-1.6, 1.2, -0.8, 1.5, -1.2, 0.7];
+const TILTS = [-1, 0.7, -0.5, 0.9, -0.7, 0.4];
 const tiltOf = (i) => TILTS[i % TILTS.length];
 
 const Pin = ({ tone }) => html`<i class=${cx('bd-pin', tone && `is-${tone}`)} aria-hidden="true"></i>`;
@@ -21,6 +21,14 @@ function StepNote({ i, fresh }) {
   return html`<span class=${cx('bd-note', fresh === i && 'is-new', logo && 'has-logo')} style=${{ '--tilt': `${tiltOf(i)}deg` }} title=${s.name}><${Pin} />${logo && html`<img src=${LOGO} alt="" class="bd-note-logo" />`}<b>${s.note}</b></span>`;
 }
 
+// Folded: a zone's notes become one pile, the first note on top and "+N" for the rest.
+function Pile({ done, fresh }) {
+  const s = STEPS[done[0]];
+  return html`<span class=${cx('bd-note bd-pile', done.includes(fresh) && 'is-new')} style=${{ '--tilt': `${tiltOf(done[0])}deg` }} title=${done.map((i) => STEPS[i].note).join(' · ')}>
+    <${Pin} /><b>${s.note}</b><span class="bd-more" dir="ltr">+${done.length - 1}</span>
+  </span>`;
+}
+
 // A note that is not there yet: the question it will answer, or "הבא: <step>" for the next one.
 function Waiting({ i, next, text }) {
   return html`<span class=${cx('bd-wait', next && 'is-next')} style=${{ '--tilt': `${next ? 0 : tiltOf(i) * 0.5}deg` }}>
@@ -29,7 +37,7 @@ function Waiting({ i, next, text }) {
   </span>`;
 }
 
-function Zone({ area, current, sc, fixed, weak, hot, fresh, onOpen }) {
+function Zone({ area, current, sc, fixed, weak, hot, fresh, onOpen, folded }) {
   const v = viewOf(area, current, sc, fixed);
   const isMoney = area.row === 'money';
   const done = isMoney ? [] : area.steps.filter((i) => i < current);
@@ -75,26 +83,42 @@ function Zone({ area, current, sc, fixed, weak, hot, fresh, onOpen }) {
     <span class="bd-stack">
       ${card}
       ${body}
-      ${done.map((i) => html`<${StepNote} key=${i} i=${i} fresh=${fresh} />`)}
-      ${todo.map((i) => html`<${Waiting} key=${i} i=${i} next=${i === current} text=${STEPS[i].ask} />`)}
+      ${folded && done.length > 1 ? html`<${Pile} done=${done} fresh=${fresh} />` : done.map((i) => html`<${StepNote} key=${i} i=${i} fresh=${fresh} />`)}
+      ${(folded ? todo.filter((i) => i === current || (!done.length && i === todo[0])) : todo).map((i) => html`<${Waiting} key=${i} i=${i} next=${i === current} text=${STEPS[i].ask} />`)}
     </span>
     ${hot && html`<span class="cv-hot-tag bd-hot-tag">צוואר הבקבוק</span>`}
   </button>`;
 }
 
+const FOLD_KEY = 'flowbiz-board-folded';
+
 export function Board({ current, sc, fixed, health, fresh, onOpen, side, peek, onPeek }) {
+  // Folded by default: one pile per zone keeps the board calm; "לפתוח" shows every note.
+  const [folded, setFolded] = useState(() => sessionStorage.getItem(FOLD_KEY) !== '0');
+  const toggleFold = () => {
+    sessionStorage.setItem(FOLD_KEY, folded ? '0' : '1');
+    setFolded(!folded);
+  };
   const named = current > 5; // "שם ולוגו" done: the board carries the business name
   const notes = Math.min(current, STEPS.length);
-  // Once the name and logo exist, the sign is the business's own: the logo and a big name.
-  const sign = named && LOGO && !peek;
-  return html`<div class=${cx('bd-frame', peek && 'is-peek', named && LOGO && 'has-sign')}>
-    <span class=${cx('bd-plate', sign && 'has-logo')}>${peek ? 'ככה נראה עסק בקצב' : html`${sign && html`<img src=${LOGO} alt="" class="bd-plate-logo" />`}<span class="bd-plate-name">${named ? USER.business : `הלוח של ${USER.firstName}`}</span><small>${notes}/${STEPS.length} פתקים</small>`}</span>
-    <button type="button" class=${cx('bd-peek', peek && 'is-on')} onClick=${onPeek} aria-pressed=${!!peek}>
-      <${Icon} name=${peek ? 'arrow-right' : 'eye'} size=${16} />${peek ? 'חזרה ללוח שלי' : current >= STEPS.length ? 'המצב הרצוי' : 'הלוח המלא'}
-    </button>
+  const logo = named && LOGO && !peek;
+  const canFold = AREAS.some((a) => a.row !== 'money' && a.steps.filter((i) => i < current).length > 1);
+  return html`<div class=${cx('bd-frame', peek && 'is-peek')}>
     <div class="bd-cork">
+      <div class="bd-head">
+        <span class=${cx('bd-plate', logo && 'has-logo')}>${peek ? 'ככה נראה עסק בקצב' : html`${logo && html`<img src=${LOGO} alt="" class="bd-plate-logo" />`}<span class="bd-plate-name">${named ? USER.business : `הלוח של ${USER.firstName}`}</span><small>${notes}/${STEPS.length} פתקים</small>`}</span>
+        <span class="bd-tools">
+          ${canFold &&
+          html`<button type="button" class="bd-tool" onClick=${toggleFold} aria-pressed=${!folded}>
+            <${Icon} name=${folded ? 'chevrons-up-down' : 'chevrons-down-up'} size=${15} />${folded ? 'לפתוח את הפתקים' : 'לקפל את הפתקים'}
+          </button>`}
+          <button type="button" class=${cx('bd-peek', peek && 'is-on')} onClick=${onPeek} aria-pressed=${!!peek}>
+            <${Icon} name=${peek ? 'arrow-right' : 'eye'} size=${16} />${peek ? 'חזרה ללוח שלי' : current >= STEPS.length ? 'המצב הרצוי' : 'הלוח המלא'}
+          </button>
+        </span>
+      </div>
       <div class="bd-zones" role="group" aria-label=${peek ? 'דוגמה: הלוח המלא' : 'לוח העסק'}>
-        ${AREAS.map((a) => html`<${Zone} key=${a.id} area=${a} current=${current} sc=${sc} fixed=${fixed} weak=${health.weak[a.id]} hot=${health.bottleneck === a.id} fresh=${fresh} onOpen=${onOpen} />`)}
+        ${AREAS.map((a) => html`<${Zone} key=${a.id} area=${a} current=${current} sc=${sc} fixed=${fixed} weak=${health.weak[a.id]} hot=${health.bottleneck === a.id} fresh=${fresh} onOpen=${onOpen} folded=${folded && canFold} />`)}
       </div>
       <div class="bd-side">${side}</div>
     </div>
