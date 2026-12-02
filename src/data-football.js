@@ -9,6 +9,8 @@ export const GENDER = 'm';
 export const g = (m) => m;
 
 export const USER = { gender: 'm', firstName: 'יואב', fullName: 'יואב רז', business: 'נאמבר וואן' };
+// The logo Amit gave (same file as in the landing pages mockup).
+export const LOGO = 'assets/user/logo-football.png';
 
 // One note per step, in the journey's order.
 const NOTES = [

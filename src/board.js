@@ -7,7 +7,7 @@
 // - "הלוח המלא" shows the same board full, with the month on target (the desired state).
 // From "לקוחות משלמים" the built customer zones get one number card pinned on top of their notes.
 import { html, Icon, PencilCheck, cx } from './lib.js';
-import { AREAS, STEPS, NUMBERS_STEP, MONEY_ASK, USER } from './data.js';
+import { AREAS, STEPS, NUMBERS_STEP, MONEY_ASK, USER, LOGO } from './data.js';
 import { viewOf } from './canvas.js';
 
 const TILTS = [-1.6, 1.2, -0.8, 1.5, -1.2, 0.7];
@@ -17,7 +17,8 @@ const Pin = ({ tone }) => html`<i class=${cx('bd-pin', tone && `is-${tone}`)} ar
 
 function StepNote({ i, fresh }) {
   const s = STEPS[i];
-  return html`<span class=${cx('bd-note', fresh === i && 'is-new')} style=${{ '--tilt': `${tiltOf(i)}deg` }} title=${s.name}><${Pin} /><b>${s.note}</b></span>`;
+  const logo = LOGO && s.name === 'שם ולוגו';
+  return html`<span class=${cx('bd-note', fresh === i && 'is-new', logo && 'has-logo')} style=${{ '--tilt': `${tiltOf(i)}deg` }} title=${s.name}><${Pin} />${logo && html`<img src=${LOGO} alt="" class="bd-note-logo" />`}<b>${s.note}</b></span>`;
 }
 
 // A note that is not there yet: the question it will answer, or "הבא: <step>" for the next one.
@@ -84,8 +85,10 @@ function Zone({ area, current, sc, fixed, weak, hot, fresh, onOpen }) {
 export function Board({ current, sc, fixed, health, fresh, onOpen, side, peek, onPeek }) {
   const named = current > 5; // "שם ולוגו" done: the board carries the business name
   const notes = Math.min(current, STEPS.length);
-  return html`<div class=${cx('bd-frame', peek && 'is-peek')}>
-    <span class="bd-plate">${peek ? 'ככה נראה עסק בקצב' : html`${named ? USER.business : `הלוח של ${USER.firstName}`}<small>${notes}/${STEPS.length} פתקים</small>`}</span>
+  // Once the name and logo exist, the sign is the business's own: the logo and a big name.
+  const sign = named && LOGO && !peek;
+  return html`<div class=${cx('bd-frame', peek && 'is-peek', named && LOGO && 'has-sign')}>
+    <span class=${cx('bd-plate', sign && 'has-logo')}>${peek ? 'ככה נראה עסק בקצב' : html`${sign && html`<img src=${LOGO} alt="" class="bd-plate-logo" />`}<span class="bd-plate-name">${named ? USER.business : `הלוח של ${USER.firstName}`}</span><small>${notes}/${STEPS.length} פתקים</small>`}</span>
     <button type="button" class=${cx('bd-peek', peek && 'is-on')} onClick=${onPeek} aria-pressed=${!!peek}>
       <${Icon} name=${peek ? 'arrow-right' : 'eye'} size=${16} />${peek ? 'חזרה ללוח שלי' : current >= STEPS.length ? 'המצב הרצוי' : 'הלוח המלא'}
     </button>

@@ -33,6 +33,8 @@ export function setDemoGender(v) {
 
 // ?demo=football swaps this file for data-football.js (see index.html).
 export const DEMO = null;
+// The business logo from step 6 ("שם ולוגו"), when the demo user has one: the board's sign shows it.
+export const LOGO = null;
 
 export const USER = { ...PROFILES[GENDER], business: 'כיוון חדש' };
 export const PARTNER = { name: 'הכריש', role: 'השותף העסקי' };
