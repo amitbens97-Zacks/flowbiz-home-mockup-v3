@@ -6,7 +6,7 @@
 // - the zone of the next step is lit, and its waiting note says "הבא: ..." (what to do now);
 // - "הלוח המלא" shows the same board full, with the month on target (the desired state).
 // From "לקוחות משלמים" the built customer zones get one number card pinned on top of their notes.
-import { html, Icon, PencilCheck, cx, useState } from './lib.js';
+import { html, Icon, cx, useState } from './lib.js';
 import { AREAS, STEPS, NUMBERS_STEP, MONEY_ASK, USER, LOGO } from './data.js';
 import { viewOf } from './canvas.js';
 
@@ -42,7 +42,6 @@ function Zone({ area, current, sc, fixed, weak, hot, fresh, onOpen, folded }) {
   const isMoney = area.row === 'money';
   const done = isMoney ? [] : area.steps.filter((i) => i < current);
   const todo = isMoney ? [] : area.steps.filter((i) => i >= current);
-  const ch = STEPS[area.steps[0]].ch;
   const hasNext = isMoney ? current === NUMBERS_STEP && area.id === 'in' : todo.includes(current);
   const closed = isMoney ? current < NUMBERS_STEP : !done.length && !hasNext;
 
@@ -65,21 +64,13 @@ function Zone({ area, current, sc, fixed, weak, hot, fresh, onOpen, folded }) {
       ${v.bar != null && html`<span class="cv-bar" aria-hidden="true"><i style=${{ width: `${Math.min(100, v.bar * 100)}%` }}></i><u style=${{ insetInlineStart: `${Math.min(1, v.mark) * 100}%` }} title="איפה צריך להיות היום"></u></span>`}
     </span>`;
 
-  const status = hot
-    ? null
-    : weak
-      ? html`<span class="cv-dot is-weak" title="מתחת לקצב"></span>`
-      : closed
-        ? html`<span class="bd-chip">פרק ${ch + 1}</span>`
-        : !isMoney && done.length === area.steps.length
-          ? html`<${PencilCheck} size=${16} color="#0038b8" weight=${3} />`
-          : !isMoney
-            ? html`<span class="bd-count">${done.length}/${area.steps.length}</span>`
-            : null;
+  // The heading carries only a warning (below pace). Chapter chips and counts were noise:
+  // a locked zone is already faded, and its waiting notes say what is missing.
+  const status = !hot && weak ? html`<span class="cv-dot is-weak" title="מתחת לקצב"></span>` : null;
 
   const said = isMoney ? (v.kind === 'live' ? `${v.big}, ${v.small}` : v.kind === 'notes' ? v.notes[0] : MONEY_ASK[area.id]) : done.length ? done.map((i) => STEPS[i].note).join(', ') : `חסר: ${todo.map((i) => STEPS[i].ask).join(' ')}`;
   return html`<button type="button" class=${cx('bd-zone', isMoney && 'is-money', area.id === 'back' && 'is-back', closed && 'is-locked', hasNext && 'has-next', hot && 'is-hot')} style=${{ '--span': area.span }} aria-label=${`${area.label}. ${said}${hot ? '. צוואר הבקבוק' : ''}`} onClick=${() => onOpen(area.id)}>
-    <span class="bd-label"><${Icon} name=${area.icon} size=${16} />${area.label}${status && html`<span class="ms-1 inline-flex">${status}</span>`}</span>
+    <span class="bd-label"><${Icon} name=${area.icon} size=${18} />${area.label}${status && html`<span class="ms-1 inline-flex">${status}</span>`}</span>
     <span class="bd-stack">
       ${card}
       ${body}

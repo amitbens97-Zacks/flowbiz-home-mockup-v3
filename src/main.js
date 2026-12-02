@@ -107,7 +107,7 @@ function JourneyLine({ current, onOpen }) {
 function WeekNotes({ tasks, done, onToggle, onAll }) {
   const n = tasks.filter((_, i) => done[i]).length;
   return html`<aside class="flex min-w-0 flex-col">
-    <span class="bd-label mb-4"><${Icon} name="calendar-range" size=${16} />השבוע שלי<span class="bd-count ms-1">${n}/3</span></span>
+    <span class="bd-label mb-4"><${Icon} name="calendar-range" size=${18} />השבוע שלי<span class="bd-count ms-1">${n}/3</span></span>
     <div class="grid gap-4 max-lg:sm:grid-cols-3">
       ${tasks.map(
         (t, i) => html`<${Note} key=${t} tone="white" tilt=${[-1.2, 0.9, -0.6][i]} class="!px-4 !pb-3 !pt-5">
