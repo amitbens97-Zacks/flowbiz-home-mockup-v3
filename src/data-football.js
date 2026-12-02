@@ -12,7 +12,7 @@ export const USER = { gender: 'm', firstName: 'יואב', fullName: 'יואב ר
 // The logo Amit gave (same file as in the landing pages mockup).
 export const LOGO = 'assets/user/logo-football.png';
 // The sign: what he does and the slogan, in the logo's red.
-export const ABOUT = { does: 'אימוני כדורגל אישיים וקבוצות קטנות לשחקני נוער בני 9-13', slogan: 'הופכים כישרון ליכולת', accent: '#b73833' };
+export const ABOUT = { does: 'אימוני כדורגל לנוער', slogan: 'הופכים כישרון ליכולת', accent: '#b73833' };
 
 // One note per step, in the journey's order.
 const NOTES = [

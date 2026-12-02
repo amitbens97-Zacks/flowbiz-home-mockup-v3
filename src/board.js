@@ -103,11 +103,12 @@ export function Board({ current, sc, fixed, health, fresh, onOpen, side, peek, o
           ? 'ככה נראה עסק בקצב'
           : html`${logo && html`<img src=${LOGO} alt="" class="bd-plate-logo" />`}
               <span class="bd-plate-text">
-                <span class="bd-plate-name">${named ? USER.business : `הלוח של ${USER.firstName}`}<small>${notes}/${STEPS.length} פתקים</small></span>
+                <span class="bd-plate-name">${named ? USER.business : `הלוח של ${USER.firstName}`}</span>
                 ${slogan && html`<span class="bd-plate-slogan" style=${{ color: ABOUT.accent }}>${slogan}</span>`}
                 ${does && html`<span class="bd-plate-does">${does}</span>`}
               </span>`}</span>
         <span class="bd-tools">
+          ${!peek && html`<span class="bd-notes-count">${notes}/${STEPS.length} פתקים</span>`}
           ${canFold &&
           html`<button type="button" class="bd-tool" onClick=${toggleFold} aria-pressed=${!folded}>
             <${Icon} name=${folded ? 'chevrons-up-down' : 'chevrons-down-up'} size=${15} />${folded ? 'לפתוח את הפתקים' : 'לקפל את הפתקים'}
