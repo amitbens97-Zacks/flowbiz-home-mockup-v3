@@ -37,6 +37,8 @@ export const DEMO = null;
 export const LOGO = null;
 
 export const USER = { ...PROFILES[GENDER], business: 'כיוון חדש' };
+// The board's sign: what the business does (from step 1) and its slogan (from "דף המסרים", step 7).
+export const ABOUT = { does: 'ליווי קריירה לשכירים בני 30-45', slogan: 'עבודה שרוצים לקום אליה', accent: '#0038b8' };
 export const PARTNER = { name: 'הכריש', role: 'השותף העסקי' };
 
 // The journey (November 2026): 6 chapters, 15 steps.

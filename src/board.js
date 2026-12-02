@@ -7,7 +7,7 @@
 // - "הלוח המלא" shows the same board full, with the month on target (the desired state).
 // From "לקוחות משלמים" the built customer zones get one number card pinned on top of their notes.
 import { html, Icon, cx, useState } from './lib.js';
-import { AREAS, STEPS, NUMBERS_STEP, MONEY_ASK, USER, LOGO } from './data.js';
+import { AREAS, STEPS, NUMBERS_STEP, MONEY_ASK, USER, LOGO, ABOUT } from './data.js';
 import { viewOf } from './canvas.js';
 
 const TILTS = [-1, 0.7, -0.5, 0.9, -0.7, 0.4];
@@ -93,11 +93,20 @@ export function Board({ current, sc, fixed, health, fresh, onOpen, side, peek, o
   const named = current > 5; // "שם ולוגו" done: the board carries the business name
   const notes = Math.min(current, STEPS.length);
   const logo = named && LOGO && !peek;
+  const does = !peek && current > 0 && ABOUT.does; // step 1 "מציאת רעיון" done
+  const slogan = !peek && current > 6 && ABOUT.slogan; // step 7 "דף המסרים" done
   const canFold = AREAS.some((a) => a.row !== 'money' && a.steps.filter((i) => i < current).length > 1);
   return html`<div class=${cx('bd-frame', peek && 'is-peek')}>
     <div class="bd-cork">
       <div class="bd-head">
-        <span class=${cx('bd-plate', logo && 'has-logo')}>${peek ? 'ככה נראה עסק בקצב' : html`${logo && html`<img src=${LOGO} alt="" class="bd-plate-logo" />`}<span class="bd-plate-name">${named ? USER.business : `הלוח של ${USER.firstName}`}</span><small>${notes}/${STEPS.length} פתקים</small>`}</span>
+        <span class=${cx('bd-plate', logo && 'has-logo', (does || slogan) && 'has-about')}>${peek
+          ? 'ככה נראה עסק בקצב'
+          : html`${logo && html`<img src=${LOGO} alt="" class="bd-plate-logo" />`}
+              <span class="bd-plate-text">
+                <span class="bd-plate-name">${named ? USER.business : `הלוח של ${USER.firstName}`}<small>${notes}/${STEPS.length} פתקים</small></span>
+                ${slogan && html`<span class="bd-plate-slogan" style=${{ color: ABOUT.accent }}>${slogan}</span>`}
+                ${does && html`<span class="bd-plate-does">${does}</span>`}
+              </span>`}</span>
         <span class="bd-tools">
           ${canFold &&
           html`<button type="button" class="bd-tool" onClick=${toggleFold} aria-pressed=${!folded}>

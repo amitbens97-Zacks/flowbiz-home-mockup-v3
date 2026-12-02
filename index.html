@@ -213,6 +213,12 @@
         box-shadow: 0 4px 8px -5px rgba(60, 40, 10, .5), 0 0 0 1px rgba(90, 60, 20, .1); }
       .bd-plate.has-logo { gap: 12px; padding: 6px 18px 6px 14px; font-size: 26px; font-weight: 800; color: #1d2150; }
       .bd-plate-logo { height: 50px; width: auto; flex-shrink: 0; }
+      .bd-plate-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+      .bd-plate-name { display: flex; align-items: baseline; }
+      .bd-plate.has-about { padding-block: 9px; }
+      .bd-plate.has-about .bd-plate-logo { height: 76px; }
+      .bd-plate-slogan { font: 700 17px/1.2 var(--font-display); }
+      .bd-plate-does { font: 600 14px/1.35 var(--font-ui); color: #5f6775; white-space: normal; max-width: 46ch; }
       .bd-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
       .bd-tool { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 99px; cursor: pointer;
         background: rgba(255, 253, 247, .75); color: #2d3e66; font: 700 13.5px/1 var(--font-ui); box-shadow: 0 0 0 1px rgba(90, 60, 20, .18); }
@@ -321,6 +327,10 @@
         .bd-plate small { display: none; }
         .bd-plate.has-logo { font-size: 21px; gap: 9px; }
         .bd-plate-logo { height: 40px; }
+        .bd-plate.has-about { white-space: normal; }
+        .bd-plate.has-about .bd-plate-logo { height: 58px; }
+        .bd-plate-slogan { font-size: 15px; }
+        .bd-plate-does { font-size: 13px; }
         .bd-tool, .bd-peek { height: 30px; padding: 0 10px; font-size: 13px; }
         .bd-chip { display: none; }
         .bd-chip { white-space: nowrap; }
